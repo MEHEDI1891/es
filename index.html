@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mehedi Roni | Portfolio Stack</title>
+    <style>
+        :root {
+            --bg-color: #0f111a;
+            --accent-purple: #c084fc;
+            --accent-pink: #ec4899;
+            --glass-bg: rgba(30, 41, 59, 0.65);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(192, 132, 252, 0.15), transparent 25%),
+                radial-gradient(circle at 85% 30%, rgba(236, 72, 153, 0.15), transparent 25%);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            color: var(--text-main);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Window Stack Container */
+        .desktop-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            perspective: 1200px;
+        }
+
+        /* Base Window Styles */
+        .window {
+            position: absolute;
+            width: 90%;
+            max-width: 1000px;
+            height: 80vh;
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            /* Premium spring animation for stacking */
+            transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.1), 
+                        opacity 0.8s ease, 
+                        box-shadow 0.8s ease;
+            transform-origin: bottom center;
+        }
+
+        /* macOS Title Bar */
+        .title-bar {
+            height: 48px;
+            background: rgba(0, 0, 0, 0.2);
+            border-bottom: 1px solid var(--glass-border);
+            display: flex;
+            align-items: center;
+            padding: 0 16px;
+            gap: 8px;
+            z-index: 10;
+        }
+
+        .mac-btn {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            border: none;
+            cursor: pointer;
+            transition: filter 0.2s;
+        }
+        .mac-btn:hover { filter: brightness(1.2); }
+        .close-btn { background-color: #ff5f56; }
+        .min-btn { background-color: #ffbd2e; } /* The trigger button */
+        .max-btn { background-color: #27c93f; }
+
+        .title-text {
+            flex: 1;
+            text-align: center;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-muted);
+            transform: translateX(-20px); /* Offset for buttons */
+        }
+
+        /* Window Content Area */
+        .window-content {
+            flex: 1;
+            padding: 48px;
+            overflow-y: auto;
+            position: relative;
+        }
+        .window-content::-webkit-scrollbar { width: 8px; }
+        .window-content::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.2); border-radius: 4px; }
+
+        /* Typography & Layouts */
+        h1 { font-size: 4rem; line-height: 1.1; margin-bottom: 8px; }
+        .highlight {
+            background: linear-gradient(135deg, var(--accent-pink), var(--accent-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        h2 { font-size: 2rem; font-weight: 500; color: var(--text-muted); margin-bottom: 24px; }
+        p { font-size: 1.1rem; line-height: 1.6; color: var(--text-muted); margin-bottom: 20px; }
+        
+        .hero-layout { display: flex; align-items: center; justify-content: space-between; height: 100%; }
+        .hero-text { flex: 1; z-index: 2; }
+        .hero-visual { flex: 1; position: relative; height: 100%; display: flex; justify-content: center; align-items: center; }
+
+        /* 3D Floating Elements */
+        .shape {
+            position: absolute;
+            background: linear-gradient(135deg, rgba(255,255,255,0.1), rgba(255,255,255,0));
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+            animation: float 6s ease-in-out infinite;
+        }
+        .shape-1 { width: 120px; height: 120px; border-radius: 20px; transform: rotate(15deg); top: 20%; right: 20%; background: linear-gradient(135deg, rgba(192, 132, 252, 0.4), transparent); }
+        .shape-2 { width: 80px; height: 80px; border-radius: 50%; bottom: 30%; right: 40%; animation-delay: -2s; background: linear-gradient(135deg, rgba(236, 72, 153, 0.4), transparent); }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(10deg); }
+        }
+
+        /* Buttons */
+        .btn-group { display: flex; gap: 16px; margin-top: 32px; }
+        .btn {
+            padding: 12px 28px;
+            border-radius: 30px;
+            font-size: 1rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-purple), var(--accent-pink));
+            color: #fff;
+            border: none;
+            box-shadow: 0 10px 20px rgba(192, 132, 252, 0.3);
+        }
+        .btn-primary:hover { box-shadow: 0 15px 25px rgba(236, 72, 153, 0.4); transform: translateY(-2px); }
+        .btn-outline {
+            background: transparent;
+            color: var(--text-main);
+            border: 1px solid var(--glass-border);
+        }
+        .btn-outline:hover { background: rgba(255,255,255,0.1); }
+
+        /* Grids & Cards */
+        .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 24px; }
+        .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 24px; }
+        
+        .card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 24px;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
+        }
+        .card:hover {
+            transform: translateY(-8px);
+            border-color: rgba(192, 132, 252, 0.5);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4), inset 0 0 20px rgba(192, 132, 252, 0.1);
+        }
+        
+        /* Timeline */
+        .timeline { border-left: 2px solid var(--accent-purple); padding-left: 24px; margin-left: 12px; }
+        .timeline-item { position: relative; margin-bottom: 32px; }
+        .timeline-item::before {
+            content: ''; position: absolute; left: -31px; top: 4px;
+            width: 12px; height: 12px; border-radius: 50%;
+            background: var(--accent-pink); border: 2px solid var(--bg-color);
+        }
+
+        /* Minimized State (JS will apply this class to windows that move out of the way) */
+        .window-minimized {
+            transform: translateY(120vh) scale(0.6) rotateX(10deg);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* Form */
+        input, textarea {
+            width: 100%; padding: 12px 16px; margin-bottom: 16px;
+            background: rgba(0,0,0,0.2); border: 1px solid var(--glass-border);
+            border-radius: 8px; color: #fff; font-family: inherit;
+        }
+        input:focus, textarea:focus { outline: none; border-color: var(--accent-purple); }
+
+    </style>
+</head>
+<body>
+
+    <div class="desktop-container" id="window-stack">
+        
+        <div class="window">
+            <div class="title-bar">
+                <button class="mac-btn close-btn"></button>
+                <button class="mac-btn min-btn" title="Minimize to next section"></button>
+                <button class="mac-btn max-btn"></button>
+                <div class="title-text">home.html — Portfolio</div>
+            </div>
+            <div class="window-content hero-layout">
+                <div class="hero-text">
+                    <h1>Hi,<br>I'm <span class="highlight">Mehedi Roni</span>,</h1>
+                    <h2>Software Engineer</h2>
+                    <p>Building high-performance applications, engineering AI systems, and scaling digital solutions. Passionate about transforming complex problems into seamless user experiences.</p>
+                    <div class="btn-group">
+                        <a href="#" class="btn btn-primary" onclick="minimizeCurrent()">My Work</a>
+                        <a href="#" class="btn btn-outline" onclick="minimizeTo('contact')">Hire Me</a>
+                    </div>
+                </div>
+                <div class="hero-visual">
+                    <div class="shape shape-1"></div>
+                    <div class="shape shape-2"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="window">
+            <div class="title-bar">
+                <button class="mac-btn close-btn"></button>
+                <button class="mac-btn min-btn"></button>
+                <button class="mac-btn max-btn"></button>
+                <div class="title-text">about.html — Portfolio</div>
+            </div>
+            <div class="window-content">
+                <h1>About <span class="highlight">Me</span></h1>
+                <div class="grid-2" style="margin-top: 30px;">
+                    <div class="card">
+                        <h3 style="margin-bottom: 15px; color: var(--accent-purple);">Professional Journey</h3>
+                        <p>I am a Software Engineer dedicated to application architecture, automation, and machine learning. I thrive at the intersection of complex back-end logic and intuitive front-end design.</p>
+                        <p>Currently, I am preparing for advanced roles in technical hubs like the Savar Export Processing Zone, continuously refining my stack to meet enterprise-level standards.</p>
+                    </div>
+                    <div class="card">
+                        <h3 style="margin-bottom: 15px; color: var(--accent-pink);">Entrepreneurial Mindset</h3>
+                        <p>Beyond code, I run a successful digital storefront for a handcrafted business, managing both its operational logistics and digital presence. This experience ensures that my technical solutions are always aligned with real-world business growth and user engagement.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="window">
+            <div class="title-bar">
+                <button class="mac-btn close-btn"></button>
+                <button class="mac-btn min-btn"></button>
+                <button class="mac-btn max-btn"></button>
+                <div class="title-text">skills.html — Portfolio</div>
+            </div>
+            <div class="window-content">
+                <h1>Technical <span class="highlight">Arsenal</span></h1>
+                <p>A comprehensive breakdown of my primary development tools and languages.</p>
+                <div class="grid-3" style="margin-top: 40px;">
+                    <div class="card">
+                        <h3>Core Development</h3>
+                        <ul style="color: var(--text-muted); line-height: 2; margin-top: 10px; list-style-position: inside;">
+                            <li>Kotlin & Android SDK</li>
+                            <li>Python & Automation</li>
+                            <li>HTML5, CSS3, JavaScript</li>
+                            <li>Software Architecture</li>
+                        </ul>
+                    </div>
+                    <div class="card">
+                        <h3>Data & AI</h3>
+                        <ul style="color: var(--text-muted); line-height: 2; margin-top: 10px; list-style-position: inside;">
+                            <li>Machine Learning Models</li>
+                            <li>AI Prompt Engineering</li>
+                            <li>Data Structures</li>
+                            <li>Cryptography</li>
+                        </ul>
+                    </div>
+                    <div class="card">
+                        <h3>Tools & Workflow</h3>
+                        <ul style="color: var(--text-muted); line-height: 2; margin-top: 10px; list-style-position: inside;">
+                            <li>Git & GitHub</li>
+                            <li>Gradle Build Systems</li>
+                            <li>Figma / UI Design</li>
+                            <li>Agile Methodologies</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="window">
+            <div class="title-bar">
+                <button class="mac-btn close-btn"></button>
+                <button class="mac-btn min-btn"></button>
+                <button class="mac-btn max-btn"></button>
+                <div class="title-text">projects.html — Portfolio</div>
+            </div>
+            <div class="window-content">
+                <h1>Featured <span class="highlight">Projects</span></h1>
+                <div class="grid-2" style="margin-top: 30px;">
+                    
+                    <div class="card">
+                        <div style="height: 120px; background: rgba(0,0,0,0.3); border-radius: 8px; margin-bottom: 16px; display: flex; align-items: center; justify-content: center;">
+                            <span style="color: var(--text-muted);">App UI Preview</span>
+                        </div>
+                        <h3>Desopopup</h3>
+                        <p style="font-size: 0.95rem; margin-top: 8px;">A real-time mobile application designed to monitor live token price changes via external APIs. Built utilizing custom PriceMonitorService logic, XML UI layouts, and push notifications.</p>
+                        <div style="margin-top: 16px; display: flex; gap: 8px;">
+                            <span style="font-size: 0.8rem; background: rgba(192, 132, 252, 0.2); padding: 4px 10px; border-radius: 20px;">Kotlin</span>
+                            <span style="font-size: 0.8rem; background: rgba(192, 132, 252, 0.2); padding: 4px 10px; border-radius: 20px;">API Integration</span>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div style="height: 120px; background: rgba(0,0,0,0.3); border-radius: 8px; margin-bottom: 16px; display: flex; align-items: center; justify-content: center;">
+                            <span style="color: var(--text-muted);">Vector Output Preview</span>
+                        </div>
+                        <h3>AI Stock Asset Generator</h3>
+                        <p style="font-size: 0.95rem; margin-top: 8px;">Engineered a sophisticated prompt generation system to create high-demand minimalist vector icons (tech, logistics) for stock photography platforms, ensuring high acceptance rates.</p>
+                        <div style="margin-top: 16px; display: flex; gap: 8px;">
+                            <span style="font-size: 0.8rem; background: rgba(236, 72, 153, 0.2); padding: 4px 10px; border-radius: 20px;">AI Prompts</span>
+                            <span style="font-size: 0.8rem; background: rgba(236, 72, 153, 0.2); padding: 4px 10px; border-radius: 20px;">Python</span>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <div class="window">
+            <div class="title-bar">
+                <button class="mac-btn close-btn"></button>
+                <button class="mac-btn min-btn"></button>
+                <button class="mac-btn max-btn"></button>
+                <div class="title-text">education.html — Portfolio</div>
+            </div>
+            <div class="window-content">
+                <h1>Academic <span class="highlight">Background</span></h1>
+                <div class="timeline" style="margin-top: 40px; max-width: 600px;">
+                    <div class="timeline-item">
+                        <h3 style="color: var(--accent-purple);">B.Sc. in Software Engineering</h3>
+                        <h4 style="color: var(--text-main); font-weight: 400; margin-top: 4px;">Daffodil International University</h4>
+                        <p style="margin-top: 8px; font-size: 0.95rem;">Focusing on core engineering principles, system architecture (SE 312, SE 544), and information systems security. Actively solving complex problems in KNN classification and cryptographic ciphers.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="window">
+            <div class="title-bar">
+                <button class="mac-btn close-btn"></button>
+                <button class="mac-btn min-btn"></button>
+                <button class="mac-btn max-btn"></button>
+                <div class="title-text">certificates.html — Portfolio</div>
+            </div>
+            <div class="window-content">
+                <h1>Licenses & <span class="highlight">Certifications</span></h1>
+                <div class="grid-3" style="margin-top: 30px;">
+                    <div class="card">
+                        <h3>Machine Learning Foundations</h3>
+                        <p style="font-size: 0.9rem; margin-top: 8px;">Comprehensive study of classification models and data processing methodologies.</p>
+                        <a href="#" style="color: var(--accent-purple); text-decoration: none; font-size: 0.9rem; display: inline-block; margin-top: 10px;">Verify Credential →</a>
+                    </div>
+                    <div class="card">
+                        <h3>Software Architecture</h3>
+                        <p style="font-size: 0.9rem; margin-top: 8px;">Advanced architectural view models, system design, and security implementations.</p>
+                        <a href="#" style="color: var(--accent-purple); text-decoration: none; font-size: 0.9rem; display: inline-block; margin-top: 10px;">Verify Credential →</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="window" id="contact-window">
+            <div class="title-bar">
+                <button class="mac-btn close-btn"></button>
+                <button class="mac-btn min-btn" onclick="resetStack()" title="Restart Stack"></button>
+                <button class="mac-btn max-btn"></button>
+                <div class="title-text">contact.html — Portfolio</div>
+            </div>
+            <div class="window-content">
+                <h1>Let's <span class="highlight">Connect</span></h1>
+                <div class="grid-2" style="margin-top: 30px;">
+                    <div>
+                        <p>I'm always open to discussing application development, automation scripting, or new engineering opportunities.</p>
+                        <ul style="list-style: none; color: var(--text-muted); line-height: 2.5;">
+                            <li>📧 mehedi@example.com</li>
+                            <li>🐙 github.com/mehedironi</li>
+                            <li>💼 linkedin.com/in/mehedironi</li>
+                        </ul>
+                    </div>
+                    <div class="card" style="padding: 30px;">
+                        <input type="text" placeholder="Your Name">
+                        <input type="email" placeholder="Your Email">
+                        <textarea rows="4" placeholder="Your Message"></textarea>
+                        <button class="btn btn-primary" style="width: 100%;">Send Message</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const windows = Array.from(document.querySelectorAll('.window'));
+        let currentIndex = 0;
+
+        // Visual constants for the stacking effect
+        const scaleStep = 0.05;
+        const translateYStep = 45; // Pixels to move down per layer
+
+        function updateStack() {
+            windows.forEach((win, index) => {
+                if (index < currentIndex) {
+                    // Window has been minimized (thrown downwards/hidden)
+                    win.className = 'window window-minimized';
+                    win.style.zIndex = 0;
+                } 
+                else if (index === currentIndex) {
+                    // Active Window (front)
+                    win.className = 'window';
+                    win.style.transform = `translateY(0) scale(1)`;
+                    win.style.zIndex = 100;
+                    win.style.opacity = 1;
+                    win.style.pointerEvents = 'auto';
+                } 
+                else {
+                    // Stacked Windows (below active)
+                    const offset = index - currentIndex;
+                    win.className = 'window';
+                    win.style.transform = `translateY(${offset * translateYStep}px) scale(${1 - (offset * scaleStep)})`;
+                    win.style.zIndex = 100 - offset;
+                    // Fade out slightly the further back it is
+                    win.style.opacity = 1 - (offset * 0.15); 
+                    win.style.pointerEvents = 'none'; // Prevent clicking background windows
+                }
+            });
+        }
+
+        // Initialize click events on all yellow minimize buttons
+        windows.forEach((win, index) => {
+            const minBtn = win.querySelector('.min-btn');
+            if(minBtn) {
+                minBtn.addEventListener('click', (e) => {
+                    e.stopPropagation(); // prevent bubbling
+                    minimizeCurrent();
+                });
+            }
+        });
+
+        // Moves the stack forward by one
+        function minimizeCurrent() {
+            if (currentIndex < windows.length - 1) {
+                currentIndex++;
+                updateStack();
+            }
+        }
+
+        // Jumps directly to a specific window (used by the 'Hire Me' button)
+        function minimizeTo(targetId) {
+            if(targetId === 'contact') {
+                currentIndex = windows.length - 1;
+                updateStack();
+            }
+        }
+
+        // Resets the stack back to Home (used on the last window's minimize button)
+        function resetStack() {
+            currentIndex = 0;
+            updateStack();
+        }
+
+        // Initialize stack on load
+        updateStack();
+    </script>
+</body>
+</html>
